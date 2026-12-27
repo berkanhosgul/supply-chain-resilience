@@ -1,0 +1,41 @@
+seed,suppliers,high_risk,factory_4wk_tl_m,worst_supplier_8wk_tl_m,suppliers_with_loss,best_action,worst_region,kg_co2_per_tonne,trucks,rail,both
+1,29,11,120.4,120.4,12,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",71.4,-12.0,-16.0,-23.8
+2,29,9,118.9,92.3,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.6,-11.7,-17.1,-24.3
+3,31,11,108.1,129.7,6,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",68.0,-11.9,-16.8,-24.3
+4,31,10,126.9,149.4,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",72.3,-12.3,-15.8,-23.9
+5,29,12,125.2,138.2,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.3,-11.3,-17.2,-24.0
+6,25,11,129.6,165.9,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.7,-11.9,-16.4,-24.0
+7,36,8,128.1,127.1,8,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",68.9,-12.0,-16.7,-24.4
+8,31,13,109.1,77.1,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.4,-11.4,-17.3,-24.2
+9,34,8,179.1,263.0,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",76.6,-12.8,-14.9,-23.8
+10,33,7,117.3,145.5,6,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",67.4,-11.9,-17.1,-24.3
+11,22,12,151.3,266.4,12,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.4,-12.2,-16.2,-24.1
+12,27,10,109.9,57.6,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",64.2,-11.4,-17.8,-24.6
+13,32,9,128.3,88.3,8,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",71.1,-12.1,-16.0,-24.1
+14,25,8,106.6,98.1,13,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.6,-12.1,-16.4,-24.3
+15,26,9,134.2,128.8,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",65.7,-11.4,-17.4,-24.2
+16,26,8,132.4,153.6,11,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),74.4,-12.5,-15.5,-23.8
+17,28,9,121.4,208.8,13,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),67.6,-11.5,-16.9,-24.1
+18,35,8,117.5,59.3,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.0,-11.5,-17.3,-24.4
+19,30,10,128.0,103.5,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",68.7,-12.1,-16.6,-24.5
+20,30,9,115.7,208.3,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.1,-11.8,-17.2,-24.7
+21,26,10,108.7,138.1,10,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),72.1,-12.2,-15.8,-23.9
+22,36,4,118.2,84.0,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",68.3,-12.0,-16.7,-24.5
+23,26,12,134.5,193.7,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",64.3,-11.5,-17.7,-24.6
+24,26,10,117.7,87.2,8,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),72.4,-12.4,-15.7,-24.0
+25,31,9,147.6,248.0,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.4,-12.4,-16.2,-24.3
+26,29,13,82.5,92.4,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",71.3,-12.1,-16.0,-23.8
+27,29,9,139.5,115.9,8,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),72.8,-12.4,-15.7,-23.9
+28,30,8,114.5,130.0,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.7,-12.3,-16.1,-24.2
+29,30,11,128.9,100.9,7,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.4,-11.8,-16.4,-23.9
+30,28,11,114.7,215.6,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",73.4,-12.3,-15.5,-23.7
+31,25,9,125.6,113.6,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.4,-12.2,-16.2,-24.3
+32,26,10,117.0,163.9,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.2,-11.7,-16.5,-24.0
+33,30,9,107.5,71.0,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",68.5,-12.1,-16.6,-24.5
+34,27,9,114.9,141.6,10,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.1,-12.0,-16.3,-24.1
+35,30,6,88.7,71.8,7,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",66.8,-12.0,-17.1,-24.6
+36,30,8,109.3,69.3,8,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.9,-12.3,-16.3,-24.3
+37,29,9,120.0,146.8,11,Buffer stock +4 weeks,Feb 2023 earthquake zone (11 provinces),68.3,-11.7,-16.7,-24.2
+38,24,11,117.6,94.4,11,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",71.4,-12.3,-16.0,-24.2
+39,34,8,104.8,43.5,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",69.2,-12.1,-16.5,-24.3
+40,31,9,183.3,178.9,9,Buffer stock +4 weeks,"Marmara (Istanbul, Kocaeli, Bursa, Tekirdag)",70.8,-12.1,-16.0,-24.0
