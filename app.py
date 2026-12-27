@@ -1,169 +1,164 @@
 """Supply Chain Resilience Lab. Run:  streamlit run app.py"""
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-import resilience as R
-from network import FACTORY, distribution_options, make_network
+import exposure as E
+import suppliers as R
 from tables import read_upload
-from ui import AMBER, GREY, INK, PALE, kpi, nice_layout, setup
+from ui import AMBER, GREY, INK, kpi, nice_layout, setup
 
 HERE = Path(__file__).parent
 setup("Supply Chain Resilience Lab")
+SOURCE = ("Data: 38 real supply chains, S. P. Willems, Manufacturing & Service Operations Management 10(1), 2008. Company and item names are hidden, "
+          "and the author changed each cost, time and demand figure by up to 20% to protect the companies.")
 
 
-@st.cache_data(show_spinner=False)
-def network(seed):
-    net = make_network(seed=seed)
-    return net, distribution_options(net)[1]["A. 2 DCs (today)"]
+@st.cache_data
+def data():
+    c, i = E.load()
+    return c, i, E.summary()
 
 
-@st.cache_data(show_spinner="Running the stress tests…", max_entries=30)
-def study(net_seed, sup_seed, ttr, dc, rail, matrix, own=None, revenue=None):
-    net, plan = network(net_seed)
-    sup = None
-    if own is not None:
-        sup = R.suppliers_from_table(own)
-        net = {**net, "weekly_revenue_tl_m": revenue}
-    return R.run_all(net=net, plan=plan, seed=sup_seed, suppliers=sup, ttr=ttr, dc_cover_wk=dc, rail_share=rail, ahp_matrix=np.array(matrix))
+def money(v):
+    return f"${v / 1e6:.1f} m" if v >= 1e6 else (f"${v / 1e3:.0f} k" if v >= 1e3 else f"${v:.0f}")
 
 
 st.sidebar.title("Supply Chain Resilience Lab")
-page = st.sidebar.radio("Page", ["Stress test", "Evidence"])
-if page == "Evidence":
-    t = pd.read_csv(HERE / "evidence/robustness.csv")
-    st.title("Does it hold up?")
-    st.markdown("The same study on 40 different synthetic networks and supplier bases.")
-    c = st.columns(4)
-    q = lambda k: (t[k].median(), t[k].quantile(.1), t[k].quantile(.9))
-    m, lo, hi = q("factory_4wk_tl_m"); kpi(c[0], "Factory stop, 4 weeks", f"TL {m:.0f} m", f"lost margin; 8 of 10 between {lo:.0f} and {hi:.0f}")
-    m, lo, hi = q("both"); kpi(c[1], "CO₂ with rail and fuller trucks", f"{m:.0f}%", f"8 of 10 between {lo:.1f}% and {hi:.1f}%", True)
-    m, lo, hi = q("suppliers_with_loss"); kpi(c[2], "Suppliers whose 8-week stop costs margin", f"{m:.0f}", f"of {t['suppliers'].median():.0f} suppliers (medians)")
-    kpi(c[3], "Extra buffer stock is the best action", f"{(t['best_action'] == 'Buffer stock +4 weeks').sum()} of {len(t)}", "networks, by margin protected per lira")
-    fig = go.Figure()
-    for k, n, col in (("trucks", "Fuller trucks", GREY), ("rail", "Rail to Ankara", INK), ("both", "Both", AMBER)):
-        fig.add_box(y=t[k], name=n, marker_color=col, boxpoints="all", jitter=.4, pointpos=0, line_width=1.5)
-    fig = nice_layout(fig, "Change in CO₂ per tonne delivered, one dot per network", 380)
-    fig.update_layout(yaxis=dict(ticksuffix="%", title=""), showlegend=False, hovermode="closest")
-    st.plotly_chart(fig, width="stretch")
-    st.caption("This shows the conclusions do not depend on one random draw. It does not validate them on a real company: supplier, cost and hazard data are synthetic.")
-    st.stop()
+page = st.sidebar.radio("Page", ["Real supply chains", "All 26 chains", "My supplier list"])
 
-src = st.sidebar.radio("Suppliers", ["Synthetic supplier base", "Upload my supplier list"])
-ttr = st.sidebar.slider("Outage length, weeks", 2, 16, 8)
-dc = st.sidebar.slider("Finished goods in distribution centres, weeks", 0.5, 6.0, 1.5, 0.5)
-rail = st.sidebar.slider("Share of factory to Ankara volume on rail", 0, 100, 80, 10) / 100
-own, revenue, sup_seed = None, None, 3
-if src == "Synthetic supplier base":
-    sup_seed = int(st.sidebar.number_input("Supplier base number", 1, 999, 3))
+if page == "Real supply chains":
+    c, items, _ = data()
+    names = {n: f"{E.CONSUMER[n]}" for n in E.CONSUMER if n in c.index}
+    names |= {n: f"{c.loc[n, 'industry'].split(',')[0]} (chain {n})" for n in c.index if n not in names}
+    order = [15] + [n for n in names if n != 15]
+    n = st.sidebar.selectbox("Supply chain", order, format_func=names.get)
+    days = st.sidebar.slider("Outage of one item, working days", 5, 60, 20, 5)
+    stock = st.sidebar.slider("Stock of that item, working days", 0, 40, 0, 1, help="The data set has no stock levels, so this is your input.")
+    hold = st.sidebar.slider("Cost of holding stock, % of value a year", 5, 40, 25) / 100
+    d, v = items[items["chain"] == n], c.loc[n, "value_per_day"]
+    x = E.outage(d, v, days, stock)
+    x["ten days of stock"] = E.buffer_cost(x, 10, hold)
+    st.title("Which item can stop the most?")
+    st.markdown(f'<span class="hint">{names[n]}: a real supply chain with {len(d)} bought items and {c.loc[n, "products"]} products. '
+                "One item goes missing. What can no longer be made?</span>", unsafe_allow_html=True)
+    top = x.iloc[0]
+    half = x[x["exposure"] >= .5]
+    k = st.columns(4)
+    kpi(k[0], "The worst single item", f"{top['exposure']:.0%}", f"of product value needs {top['item']}", True)
+    kpi(k[1], "Its share of buying cost", f"{top['spend_share']:.0%}" if top["spend_share"] >= .01 else f"{top['spend_share']:.1%}", f"unit cost ${top['unit_cost']:.2f}")
+    kpi(k[2], f"{days}-day outage", money(top["value stopped"]), "product value stopped, at cost")
+    kpi(k[3], "Ten days of stock of it", money(top["ten days of stock"]), "a year, to hold")
+    t1, t2, t3, t4 = st.tabs(["Risk against spend", "Protection plan", "All items", "Method and limits"])
+    with t1:
+        fig = go.Figure()
+        crit = (x["exposure"] >= .5) & (x["spend_share"] < .05) | (x["item"] == top["item"])
+        for m, name, col in ((crit, "Needed by most products, or the worst item", AMBER), (~crit, "Other items", GREY)):
+            g = x[m]
+            fig.add_scatter(x=100 * g["spend_share"].clip(lower=1e-5), y=100 * g["exposure"], mode="markers", name=name, marker=dict(size=11, color=col), customdata=g[["item", "products", "unit_cost"]],
+                            hovertemplate="%{customdata[0]}<br>%{x:.2f}% of spend<br>stops %{y:.0f}% of value<br>%{customdata[1]} products, unit cost $%{customdata[2]:.2f}<extra></extra>")
+        fig = nice_layout(fig, "Each dot is one bought item. High and left: cheap, but it stops a lot.", 460)
+        fig.update_layout(xaxis=dict(title="share of all buying cost (log scale)", type="log", tickvals=[.001, .01, .1, 1, 10, 100], ticktext=["0.001%", "0.01%", "0.1%", "1%", "10%", "100%"]), yaxis=dict(title="share of product value stopped", ticksuffix="%", range=[-4, 106]), hovermode="closest")
+        st.plotly_chart(fig, width="stretch")
+        st.markdown(f"**{len(half)}** of {len(d)} items can each stop at least half of the product value. Together they are **{half['spend_share'].sum():.0%}** of the buying cost.")
+    with t2:
+        a, b = E.plan(d, "exposure per money"), E.plan(d, "largest spend first")
+        fig = go.Figure()
+        for p, name, col in ((a, "Most risk covered for the money", AMBER), (b, "Largest spend first", GREY)):
+            fig.add_scatter(x=[0] + list(100 * p["cost share"]), y=[0] + list(100 * p["covered"]), name=name, mode="lines+markers", line=dict(color=col, width=2.6), marker=dict(size=6), text=[""] + list(p["item"]),
+                            hovertemplate="%{text}<br>%{x:.0f}% of the cost, %{y:.0f}% covered<extra></extra>")
+        fig.add_hline(y=80, line_dash="dot", line_color=GREY)
+        fig = nice_layout(fig, "Same extra days of stock, bought in two different orders", 440)
+        fig.update_layout(xaxis=dict(title="share of the cost of protecting every item", ticksuffix="%"), yaxis=dict(title="share of the risk covered", ticksuffix="%", range=[0, 104]), hovermode="closest")
+        st.plotly_chart(fig, width="stretch")
+        st.markdown(f"To cover 80% of the risk, the better order needs **{E.cost_to_cover(d):.0%}** of the full cost. Starting with the largest spend needs **{E.cost_to_cover(d, by='largest spend first'):.0%}**.")
+    with t3:
+        show = x[["item", "exposure", "products", "unit_cost", "spend_share", "value stopped", "ten days of stock"]].assign(exposure=100 * x["exposure"], spend_share=100 * x["spend_share"])
+        st.dataframe(show, hide_index=True, width="stretch", column_config={
+            "exposure": st.column_config.ProgressColumn("Product value stopped", min_value=0, max_value=100, format="%.0f%%"), "products": "Products", "item": "Item",
+            "unit_cost": st.column_config.NumberColumn("Unit cost", format="$%.2f"), "spend_share": st.column_config.NumberColumn("Share of buying cost", format="%.1f%%"),
+            "value stopped": st.column_config.NumberColumn(f"Stopped in {days} days", format="$%.0f"), "ten days of stock": st.column_config.NumberColumn("Ten days of stock, a year", format="$%.0f")})
+        st.download_button("Download (CSV)", show.to_csv(index=False).encode("utf-8-sig"), "items.csv")
+    with t4:
+        st.markdown(f"""
+1. The data gives every stage of the chain, its cost, its demand and its links.
+2. The model follows each bought item to all the products that need it. Their daily value, at cost, stops when the item is missing.
+3. Protection is extra stock. Its yearly cost is the value of that stock times the holding cost.
+4. The unit cost the model calculates for this chain is ${c.loc[n, 'unit_cost']:,.2f}; the published figure is ${c.loc[n, 'unit_cost_published']:,.2f}.
+
+**Limits.** The data shows no second source for any item, no stock levels and no selling prices. So the model assumes one source, your stock input, and values products at cost.
+The chains are from before 2008. All risks count the same, because the data has no outage history.""")
+    st.caption(SOURCE)
+
+elif page == "All 26 chains":
+    c, items, s = data()
+    st.title("The same pattern in 26 real supply chains")
+    st.markdown("From food and detergents to aircraft engines: every chain with at least 10 bought items whose unit cost could be checked against the published figure.")
+    k = st.columns(3)
+    kpi(k[0], "Cheap but critical items", f"{(s['cheap but critical'] > 0).sum()} of {len(s)} chains", "an item under 5% of spend that stops half the value or more", True)
+    kpi(k[1], "Cost to cover 80% of the risk", f"{s['smart order'].median():.0%}", "of protecting everything (median), risk per money first", True)
+    kpi(k[2], "Same, largest spend first", f"{s['largest spend first'].median():.0%}", "median")
+    s = s.sort_values("smart order")
+    lab = [E.CONSUMER.get(n) or c.loc[n, "industry"].split(",")[0][:42] + f" ({n})" for n in s.index]
+    fig = go.Figure()
+    for a, b, l in zip(s["smart order"], s["largest spend first"], lab):
+        fig.add_scatter(x=[100 * a, 100 * b], y=[l, l], mode="lines", line=dict(color="#dcdcdc", width=3), showlegend=False, hoverinfo="skip")
+    fig.add_scatter(x=100 * s["smart order"], y=lab, mode="markers", name="Most risk covered for the money", marker=dict(size=11, color=AMBER))
+    fig.add_scatter(x=100 * s["largest spend first"], y=lab, mode="markers", name="Largest spend first", marker=dict(size=11, color=INK))
+    fig = nice_layout(fig, "Share of the full cost needed to cover 80% of the risk", 820)
+    fig.update_layout(xaxis=dict(ticksuffix="%", range=[0, 103]), yaxis=dict(tickformat=None, title=""), hovermode="closest")
+    st.plotly_chart(fig, width="stretch")
+    st.caption(SOURCE + " 12 of the 38 chains are left out: 9 have fewer than 10 bought items and 3 did not pass the cost check.")
+
 else:
+    st.title("Screen your own suppliers")
     up = st.sidebar.file_uploader("Supplier, material, city; optional spend, lead time and more", type=["csv", "xlsx"])
-    revenue = st.sidebar.number_input("Weekly revenue that depends on them, TL million", 1.0, 100000.0, 200.0)
     st.sidebar.download_button("Supplier template", (HERE / "templates/suppliers.csv").read_bytes(), "suppliers.csv")
-    if up is None:
-        st.title("Supply Chain Resilience Lab")
-        st.info("Upload a supplier list on the left. Supplier, material and city are enough to start.")
-        st.stop()
-    own = read_upload(up)
-M = R.AHP_MATRIX.copy()
-with st.sidebar.expander("Risk weights (pairwise judgements)"):
-    st.caption("How much more important is the first criterion than the second?")
-    steps = [1 / 5, 1 / 4, 1 / 3, 1 / 2, 1, 2, 3, 4, 5]
-    lab = {v: (f"1/{round(1 / v)}" if v < 1 else str(int(v))) for v in steps}
-    for i in range(5):
-        for j in range(i + 1, 5):
-            v = st.select_slider(f"{R.CRITERIA[i].capitalize()} against {R.CRITERIA[j]}", steps, value=min(steps, key=lambda s: abs(s - M[i, j])), format_func=lab.get)
-            M[i, j], M[j, i] = v, 1 / v
-try:
-    r = study(7, sup_seed, ttr, dc, rail, tuple(map(tuple, M)), own, revenue)
-except Exception as e:
-    st.error(f"This file could not be used: {e}")
-    st.stop()
-
-# --------------------------------------------------------------------------- results
-risk, stress, reg, fac, mit, ct = (r[k] for k in ("risk", "stress", "regions", "factory", "mitigations", "carbon"))
-loss = f"lost margin TL m (TTR {ttr} wk)"
-st.title("Supply Chain Resilience Lab")
-st.markdown('<span class="hint">What happens when a supplier, a region or the factory stops, and what does greener transport change? '
-            + ("Synthetic data: 15 materials, a factory in Kocaeli, 2 distribution centres, 15 cities." if own is None else "Your supplier list, with a synthetic network behind it.")
-            + "</span>", unsafe_allow_html=True)
-c = st.columns(4)
-hurts = stress[stress[loss] > 0]
-kpi(c[0], "Suppliers that can stop sales", f"{len(hurts)} of {len(stress)}", f"when one supplier is out for {ttr} weeks")
-top = reg.iloc[0]
-kpi(c[1], "Worst earthquake region", top["earthquake region"].split(" (")[0], f"TL {top['lost margin TL m']:.0f} m lost margin" + (", factory included" if top["factory hit"] else ""))
-if len(mit):
-    b = mit.iloc[0]
-    kpi(c[2], "Best action per lira", b["action"], f"{b['material']}, {b['city']}: TL {b['annual cost TL m']:.2f} m a year protects TL {b['lost margin avoided TL m (one event)']:.0f} m", True)
-else:
-    kpi(c[2], "Best action per lira", "None needed", "stock outlasts the outage")
-kpi(c[3], "CO₂ per tonne, rail and fuller trucks", f"{ct.iloc[3]['change vs today %']:.0f}%", f"{ct.iloc[0]['kg CO2e per tonne delivered']:.0f} to {ct.iloc[3]['kg CO2e per tonne delivered']:.0f} kg", True)
-
-tabs = st.tabs(["Stress test", "Supplier risk", "Actions", "Carbon", "Method and assumptions"])
-with tabs[0]:
-    x = stress.assign(tts=stress["TTS_weeks"].clip(upper=30))
-    top3 = x[loss].nlargest(3).min()
-    fig = go.Figure()
-    for single, name, col in ((True, "Only supplier of the material", AMBER), (False, "One of several", INK)):
-        g = x[x["single_source"] == single]
-        lab_ = [m if v > 0 and v >= top3 else "" for m, v in zip(g["material"], g[loss])]
-        side = "middle right" if single else "middle left"
-        fig.add_scatter(x=g["tts"], y=g[loss], mode="markers+text", text=lab_, textposition=side, name=name, marker=dict(size=12, color=col),
-                        customdata=g[["supplier", "material", "city"]], hovertemplate="%{customdata[0]}, %{customdata[1]}, %{customdata[2]}<br>survives %{x:.1f} weeks<br>lost margin TL %{y:.0f} m<extra></extra>")
-    fig.add_vline(x=ttr, line_dash="dot", line_color=GREY, annotation_text=f"outage: {ttr} weeks", annotation_position="top")
-    fig = nice_layout(fig, "One supplier stops: how long stock lasts, and what it costs", 450)
-    fig.update_layout(xaxis=dict(title="weeks the factory keeps running (30 means 30 or more)", range=[0, 31]), yaxis_title="lost gross margin, TL million", hovermode="closest")
-    st.plotly_chart(fig, width="stretch")
-    a, b = st.columns(2)
-    a.markdown(f"**A whole region stops for {ttr} weeks**")
-    a.dataframe(reg.drop(columns=["materials short"]), hide_index=True, width="stretch")
-    b.markdown(f"**The factory ({FACTORY}) stops**")
-    b.dataframe(pd.DataFrame([{"Weeks stopped": int(k.split()[1]), "Lost margin, TL m": v} for k, v in fac.items() if k.startswith("TTR")]), hide_index=True, width="stretch")
-with tabs[1]:
-    a, b = st.columns([2, 3])
-    w = r["weights"].sort_values()
-    fig = go.Figure(go.Bar(x=w.values, y=[k.capitalize() for k in w.index], orientation="h", marker_color=AMBER, text=[f"{v:.0%}" for v in w], textposition="outside"))
-    fig = nice_layout(fig, "Weight of each criterion (AHP)", 330)
-    fig.update_layout(yaxis=dict(tickformat=None), xaxis=dict(visible=False), hovermode="closest")
-    a.plotly_chart(fig, width="stretch")
-    cr = r["consistency_ratio"]
-    (a.caption if cr < .1 else a.warning)(f"Consistency ratio {cr:.3f}. " + ("Below 0.10, so the judgements agree with each other." if cr < .1 else "Above 0.10: the judgements contradict each other. Revise them."))
-    show = risk[["supplier", "material", "city", "risk_score", "risk_band", "single_source", "hazard", "import_share", "financial_score", "lead_time_wk"]]
-    b.dataframe(show, hide_index=True, width="stretch", height=420, column_config={
-        "risk_score": st.column_config.ProgressColumn("Risk score", min_value=0, max_value=100, format="%.0f"), "risk_band": "Level", "single_source": "Only source",
-        "import_share": st.column_config.NumberColumn("Imported", format="percent"), "financial_score": "Finances (5 = strong)", "lead_time_wk": "Lead time, weeks", "hazard": "Earthquake hazard (1–5)"})
-with tabs[2]:
-    st.markdown(f"Every action that lowers the loss from one {ttr}-week outage, best value first. An outage may never happen, so weigh the protection against its yearly cost.")
-    st.dataframe(mit, hide_index=True, width="stretch")
-    st.download_button("Download the actions (CSV)", mit.to_csv(index=False).encode("utf-8-sig"), "actions.csv")
-with tabs[3]:
-    fig = go.Figure()
-    for part, name, col in (("inbound", "Suppliers to factory", PALE), ("trunk", "Factory to centres", AMBER), ("delivery", "Centres to customers", INK)):
-        fig.add_bar(y=["Today", "Fuller trucks", f"{rail:.0%} rail to Ankara", "Both"], x=ct[f"{part} (t CO2e/wk)"], name=name, orientation="h", marker_color=col)
-    fig = nice_layout(fig, "Tonnes of CO₂ equivalent a week", 330)
-    fig.update_layout(barmode="stack", yaxis=dict(autorange="reversed", tickformat=None), xaxis=dict(range=[0, ct["total (t CO2e/wk)"].max() * 1.05]), hovermode="closest")
-    st.plotly_chart(fig, width="stretch")
-    st.dataframe(ct, width="stretch")
-    st.markdown("**Your own transport lanes**")
-    lu = st.file_uploader("Origin, destination, tonnes; optional km and mode", type=["csv", "xlsx"])
-    st.download_button("Lane template", (HERE / "templates/lanes.csv").read_bytes(), "lanes.csv")
-    if lu is not None:
-        try:
-            st.dataframe(R.lanes_carbon(read_upload(lu)), hide_index=True, width="stretch")
-        except Exception as e:
-            st.error(f"This file could not be used: {e}")
-with tabs[4]:
-    st.markdown("""
-1. **Risk score.** Five criteria, weighted with the analytic hierarchy process (AHP) and checked for consistency.
-2. **Stress test.** Time to survive against time to recover, after Simchi-Levi: when stock and other suppliers run out before the outage ends, margin is lost.
-3. **Actions.** Extra buffer stock, a second supplier, or a second local supplier: yearly cost against margin protected.
-4. **Carbon.** Tonne-kilometres by leg multiplied by GLEC Framework emission factors.
-
-Suppliers, costs and the 1–5 hazard scale are illustrative. For real work use the official AFAD hazard map and company data.
-A region scenario that includes the factory assumes the factory is out as long as the suppliers.""")
-    a, b = st.columns(2)
-    a.dataframe(pd.Series(R.EMISSION_FACTORS, name="kg CO₂e per tonne-km").to_frame(), width="stretch")
-    b.dataframe(pd.Series(R.COSTS, name="value").to_frame(), width="stretch")
+    rev = st.sidebar.number_input("Weekly revenue that depends on them, TL million", 1.0, 100000.0, 200.0)
+    ttr = st.sidebar.slider("Outage length, weeks", 2, 16, 8)
+    M = R.AHP_MATRIX.copy()
+    with st.sidebar.expander("Risk weights (pairwise judgements)"):
+        st.caption("How much more important is the first criterion than the second?")
+        steps = [1 / 5, 1 / 4, 1 / 3, 1 / 2, 1, 2, 3, 4, 5]
+        lab = {q: (f"1/{round(1 / q)}" if q < 1 else str(int(q))) for q in steps}
+        for i in range(5):
+            for j in range(i + 1, 5):
+                q = st.select_slider(f"{R.CRITERIA[i].capitalize()} against {R.CRITERIA[j]}", steps, value=min(steps, key=lambda s_: abs(s_ - M[i, j])), format_func=lab.get)
+                M[i, j], M[j, i] = q, 1 / q
+    a, b = st.tabs(["Suppliers", "Transport lanes and CO₂"])
+    with a:
+        if up is None:
+            st.info("Upload a supplier list on the left. Supplier, material and city are enough. Your file is used only while this page is open.")
+        else:
+            try:
+                s = R.suppliers_from_table(read_upload(up))
+                w, cr = R.ahp_weights(M)
+                risk, stress, mit = R.risk_scores(s, w), R.stress_test(s, rev, (ttr,)), R.mitigations(s, rev, ttr)
+                k = st.columns(3)
+                loss = f"lost margin TL m (TTR {ttr} wk)"
+                kpi(k[0], "Suppliers that can stop sales", f"{(stress[loss] > 0).sum()} of {len(s)}", f"in an outage of {ttr} weeks")
+                kpi(k[1], "Highest risk", risk.iloc[0]["supplier"], f"score {risk.iloc[0]['risk_score']:.0f} of 100")
+                kpi(k[2], "Best action per lira", mit.iloc[0]["action"] if len(mit) else "None needed", mit.iloc[0]["material"] if len(mit) else "stock outlasts the outage", True)
+                (st.caption if cr < .1 else st.warning)(f"Consistency ratio of the weights: {cr:.3f}. " + ("Below 0.10, so the judgements agree." if cr < .1 else "Above 0.10: the judgements contradict each other. Revise them."))
+                st.markdown("**Risk score**")
+                st.dataframe(risk[["supplier", "material", "city", "risk_score", "risk_band", "single_source", "hazard", "import_share", "financial_score", "lead_time_wk"]], hide_index=True, width="stretch")
+                st.markdown("**One supplier stops**")
+                st.dataframe(stress, hide_index=True, width="stretch")
+                st.markdown("**A whole earthquake region stops**")
+                st.dataframe(R.region_table(s, rev, ttr), hide_index=True, width="stretch")
+                st.markdown("**Actions, best value first**")
+                st.dataframe(mit, hide_index=True, width="stretch")
+            except Exception as e:
+                st.error(f"This file could not be used: {e}")
+        st.caption("The 1 to 5 earthquake scale and the cost rates are rough guides. For real work, use the official AFAD hazard map and your own costs.")
+    with b:
+        lu = st.file_uploader("Origin, destination, tonnes; optional km and mode", type=["csv", "xlsx"])
+        st.download_button("Lane template", (HERE / "templates/lanes.csv").read_bytes(), "lanes.csv")
+        if lu is not None:
+            try:
+                st.dataframe(R.lanes_carbon(read_upload(lu)), hide_index=True, width="stretch")
+            except Exception as e:
+                st.error(f"This file could not be used: {e}")
+        st.caption("Emission factors: GLEC Framework defaults for road and rail. The sea factor is an estimate.")
