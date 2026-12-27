@@ -1,0 +1,39 @@
+chain,company,industry,stages,bought_items,products,value_per_day,unit_cost,unit_cost_published,cost_check
+1,1,"Industrial Organic Chemicals, Not Elsewhere Classified",8,3,3,26810,71.88,71.88,ok
+2,2,Semiconductors and Related Devices,13,0,4,2097445,142.68,136.07,differs
+3,3,"Computer Peripheral Equipment, Not Elsewhere Classified",17,5,4,1142092,3819.71,3820.0,ok
+4,4,"Games, Toys, and Children's Vehicles, Except Dolls and Bicycles",22,4,9,638017,212.67,212.67,ok
+5,5,"Food Preparations, Not Elsewhere Classified",27,13,8,514959,31.46,31.46,ok
+6,6,Cutlery,28,0,12,26723,3.42,3.42,ok
+7,7,Construction Machinery and Equipment,38,13,6,1217086,150816.14,150816.0,ok
+8,8,Electromedical and Electrotherapeutic Apparatus,40,12,2,185400,120.72,120.72,ok
+9,9,Cereal Breakfast Foods,49,16,26,264512,22.84,22.84,ok
+10,10,"Electrical Appliances, Television and Radio Sets",58,45,13,265144,5477.06,5477.0,ok
+11,7,Construction Machinery and Equipment,68,13,18,1857087,142852.84,142853.0,ok
+12,9,Cereal Breakfast Foods,88,23,51,882600,29.61,29.61,ok
+13,3,Semiconductors and Related Devices,108,0,10,537854,134.5,134.5,ok
+14,11,Arrangement of Transportation of Freight and Cargo,116,0,66,117220,17.98,18.11,ok
+15,12,"Soap and Other Detergents, Except Specialty Cleaners",133,21,56,366782,9.17,9.17,ok
+16,8,Electromedical and Electrotherapeutic Apparatus,145,8,60,390127,342.88,342.88,ok
+17,13,"Computer Peripheral Equipment, Not Elsewhere Classified",152,21,98,869130,33.16,33.16,ok
+18,14,"Computer Peripheral Equipment, Not Elsewhere Classified",154,49,28,1237643,91.68,91.68,ok
+19,13,"Computer Peripheral Equipment, Not Elsewhere Classified",156,43,15,36646,135.4,135.4,ok
+20,15,"Computer Peripheral Equipment, Not Elsewhere Classified",156,74,2,73923,448.02,448.02,ok
+21,16,"Perfumes, Cosmetics, and Other Toilet Preparations",186,76,34,128229,17.81,17.81,ok
+22,17,Pharmaceutical Preparations,253,0,123,323475,3.23,3.23,ok
+23,18,"Paints, Varnishes, Lacquers, Enamels, and Allied Products",271,197,25,110547,110.54,110.54,ok
+24,19,Power-Driven Handtools,334,204,42,1666306,949.26,949.26,ok
+25,20,Farm Machinery and Equipment,409,94,173,283361,2318.83,2319.0,ok
+26,21,Aircraft Engines and Engine Parts,468,396,2,1089750,11652.58,11681.14,ok
+27,22,Electromedical and Electrotherapeutic Apparatus,482,420,12,142540,72.8,72.8,ok
+28,23,Computer Storage Devices,577,379,90,898237,149.71,149.71,ok
+29,24,"Primary Batteries, Dry and Wet",617,120,365,122503,8.17,8.17,ok
+30,25,Arrangement of Transportation of Freight and Cargo,626,1,220,124369,6.73,6.73,ok
+31,20,Farm Machinery and Equipment,706,76,570,10801304,9609.19,9609.0,ok
+32,16,"Perfumes, Cosmetics, and Other Toilet Preparations",844,191,222,174898,3.12,3.12,ok
+33,12,"Perfumes, Cosmetics, and Other Toilet Preparations",976,76,210,145495,11.97,6.29,differs
+34,26,Telephone and Telegraph Apparatus,1206,1148,53,313131,130.79,130.79,ok
+35,22,Electromedical and Electrotherapeutic Apparatus,1386,619,36,655528,65.54,6.54,differs
+36,27,Farm Machinery and Equipment,1451,173,672,684522,422.44,422.44,ok
+37,28,"Industrial Organic Chemicals, Not Elsewhere Classified",1479,274,559,239158,231.75,231.75,ok
+38,29,Aircraft Engines and Engine Parts,2025,820,559,283911,292.52,292.52,ok
