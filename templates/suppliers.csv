@@ -1,0 +1,4 @@
+supplier,material,city,spend,financial_score,lead_time,import_share,tonnes,stock_weeks,category
+Packaging A,Cartons,Manisa,92,4,2,0.0,41,3,All
+Plastics B,Bottles,Gaziantep,40,3,3,0.1,20,2,Personal care
+Fragrance C,Fragrance,Kocaeli,16,2,6,0.75,4,3,Personal care
