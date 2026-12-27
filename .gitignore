@@ -1,0 +1,15 @@
+# company data must never be committed
+data/
+*.zip
+*.xlsx
+*.xls
+*.parquet
+*unilever*
+forecast_output*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.env
+.DS_Store
