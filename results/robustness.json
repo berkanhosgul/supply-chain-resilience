@@ -1,0 +1,127 @@
+{
+ "draws": 500,
+ "chains": 26,
+ "cases": {
+  "same outage for every item, every item fails equally often": {
+   "largest spend first": {
+    "cost to cover 80%": 0.971,
+    "covered with 25% of the cost": 0.124
+   },
+   "most products first": {
+    "cost to cover 80%": 0.86,
+    "covered with 25% of the cost": 0.416
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.338,
+    "covered with 25% of the cost": 0.718
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.338,
+    "covered with 25% of the cost": 0.718
+   },
+   "chains where exposure per money covers more": 24
+  },
+  "same outage for every item, moderate differences": {
+   "largest spend first": {
+    "cost to cover 80%": 0.953,
+    "covered with 25% of the cost": 0.12
+   },
+   "most products first": {
+    "cost to cover 80%": 0.835,
+    "covered with 25% of the cost": 0.413
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.359,
+    "covered with 25% of the cost": 0.716
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.293,
+    "covered with 25% of the cost": 0.776
+   },
+   "chains where exposure per money covers more": 24
+  },
+  "same outage for every item, large differences": {
+   "largest spend first": {
+    "cost to cover 80%": 0.927,
+    "covered with 25% of the cost": 0.119
+   },
+   "most products first": {
+    "cost to cover 80%": 0.799,
+    "covered with 25% of the cost": 0.404
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.362,
+    "covered with 25% of the cost": 0.711
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.168,
+    "covered with 25% of the cost": 0.879
+   },
+   "chains where exposure per money covers more": 24
+  },
+  "outage as long as the lead time, every item fails equally often": {
+   "largest spend first": {
+    "cost to cover 80%": 0.953,
+    "covered with 25% of the cost": 0.136
+   },
+   "most products first": {
+    "cost to cover 80%": 0.87,
+    "covered with 25% of the cost": 0.392
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.392,
+    "covered with 25% of the cost": 0.703
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.392,
+    "covered with 25% of the cost": 0.703
+   },
+   "chains where exposure per money covers more": 23
+  },
+  "outage as long as the lead time, moderate differences": {
+   "largest spend first": {
+    "cost to cover 80%": 0.95,
+    "covered with 25% of the cost": 0.137
+   },
+   "most products first": {
+    "cost to cover 80%": 0.838,
+    "covered with 25% of the cost": 0.396
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.395,
+    "covered with 25% of the cost": 0.712
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.346,
+    "covered with 25% of the cost": 0.745
+   },
+   "chains where exposure per money covers more": 23
+  },
+  "outage as long as the lead time, large differences": {
+   "largest spend first": {
+    "cost to cover 80%": 0.923,
+    "covered with 25% of the cost": 0.152
+   },
+   "most products first": {
+    "cost to cover 80%": 0.821,
+    "covered with 25% of the cost": 0.418
+   },
+   "exposure per money": {
+    "cost to cover 80%": 0.37,
+    "covered with 25% of the cost": 0.711
+   },
+   "best possible, failure rates known": {
+    "cost to cover 80%": 0.199,
+    "covered with 25% of the cost": 0.849
+   },
+   "chains where exposure per money covers more": 23
+  }
+ },
+ "cheap but critical items": {
+  "items": 876,
+  "of": 4911,
+  "chains": 23,
+  "median lead time, working days": 28.0,
+  "lead time above 20 working days": 538
+ }
+}
