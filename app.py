@@ -1,4 +1,5 @@
 """Supply Chain Resilience Lab. Run:  streamlit run app.py"""
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -75,10 +76,10 @@ if page == "Real supply chains":
         st.plotly_chart(fig, width="stretch")
         st.markdown(f"To cover 80% of the risk, the better order needs **{E.cost_to_cover(d):.0%}** of the full cost. Starting with the largest spend needs **{E.cost_to_cover(d, by='largest spend first'):.0%}**.")
     with t3:
-        show = x[["item", "exposure", "products", "unit_cost", "spend_share", "value stopped", "ten days of stock"]].assign(exposure=100 * x["exposure"], spend_share=100 * x["spend_share"])
+        show = x[["item", "exposure", "products", "unit_cost", "lead_time", "spend_share", "value stopped", "ten days of stock"]].assign(exposure=100 * x["exposure"], spend_share=100 * x["spend_share"])
         st.dataframe(show, hide_index=True, width="stretch", column_config={
             "exposure": st.column_config.ProgressColumn("Product value stopped", min_value=0, max_value=100, format="%.0f%%"), "products": "Products", "item": "Item",
-            "unit_cost": st.column_config.NumberColumn("Unit cost", format="$%.2f"), "spend_share": st.column_config.NumberColumn("Share of buying cost", format="%.1f%%"),
+            "unit_cost": st.column_config.NumberColumn("Unit cost", format="$%.2f"), "lead_time": st.column_config.NumberColumn("Lead time, days", format="%.0f"), "spend_share": st.column_config.NumberColumn("Share of buying cost", format="%.1f%%"),
             "value stopped": st.column_config.NumberColumn(f"Stopped in {days} days", format="$%.0f"), "ten days of stock": st.column_config.NumberColumn("Ten days of stock, a year", format="$%.0f")})
         st.download_button("Download (CSV)", show.to_csv(index=False).encode("utf-8-sig"), "items.csv")
     with t4:
@@ -89,7 +90,7 @@ if page == "Real supply chains":
 4. The unit cost the model calculates for this chain is ${c.loc[n, 'unit_cost']:,.2f}; the published figure is ${c.loc[n, 'unit_cost_published']:,.2f}.
 
 **Limits.** The data shows no second source for any item, no stock levels and no selling prices. So the model assumes one source, your stock input, and values products at cost.
-The chains are from before 2008. All risks count the same, because the data has no outage history.""")
+The chains are from before 2008. On this page every item counts as equally likely to fail, because the data has no outage history. The page with all 26 chains tests other assumptions.""")
     st.caption(SOURCE)
 
 elif page == "All 26 chains":
@@ -100,6 +101,11 @@ elif page == "All 26 chains":
     kpi(k[0], "Cheap but critical items", f"{(s['cheap but critical'] > 0).sum()} of {len(s)} chains", "an item under 5% of spend that stops half the value or more", True)
     kpi(k[1], "Cost to cover 80% of the risk", f"{s['smart order'].median():.0%}", "of protecting everything (median), risk per money first", True)
     kpi(k[2], "Same, largest spend first", f"{s['largest spend first'].median():.0%}", "median")
+    r = json.loads((HERE / "results/robustness.json").read_text())["cases"]
+    st.markdown("**Does this hold when items fail with different frequency and for different lengths of time?** Share of the risk covered with 25% of the full protection cost, median of the chains. In the last rows failure rates differ a lot between items and nobody knows them in advance.")
+    st.dataframe(pd.DataFrame([{"Assumption": k[0].upper() + k[1:], "Largest spend first": 100 * v["largest spend first"]["covered with 25% of the cost"], "Most products first": 100 * v["most products first"]["covered with 25% of the cost"],
+                                "Exposure per money": 100 * v["exposure per money"]["covered with 25% of the cost"], "Best possible": 100 * v["best possible, failure rates known"]["covered with 25% of the cost"]} for k, v in r.items()]),
+                 hide_index=True, width="stretch", column_config={k: st.column_config.NumberColumn(format="%.0f%%") for k in ("Largest spend first", "Most products first", "Exposure per money", "Best possible")})
     s = s.sort_values("smart order")
     lab = [E.CONSUMER.get(n) or c.loc[n, "industry"].split(",")[0][:42] + f" ({n})" for n in s.index]
     fig = go.Figure()
