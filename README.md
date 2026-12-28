@@ -20,6 +20,8 @@ One bought item goes missing. Which products stop, and what does it cost to be r
 
 The first table treats every item as equally likely to fail. `evidence/robustness.py` drops that. Failure rates are drawn at random, the planner does not know them, and an outage lasts as long as the item's own lead time in the data. Share of the risk covered with 25% of the full budget, median of 26 chains:
 
+![Risk covered by three orders of protection](screenshots/ranking.png)
+
 | Order of protection | Every item alike | Very different failure rates, own lead times |
 |---|---|---|
 | **Exposure per money first** | **72%** | **71%** |
@@ -28,6 +30,8 @@ The first table treats every item as equally likely to fail. `evidence/robustnes
 | Best possible, if every failure rate were known | 72% | 85% |
 
 The simple ranking keeps most of its value without any failure data. Knowing the failure rates would add up to 14 points, which shows what supplier history is worth.
+
+![All 26 supply chains in the app](screenshots/all-chains.png)
 
 ## How it works
 
