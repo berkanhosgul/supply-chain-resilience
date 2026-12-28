@@ -54,6 +54,22 @@ def test_better_order_never_costs_more():
     assert p["covered"].iloc[-1] == pytest.approx(1) and p["cost share"].iloc[-1] == pytest.approx(1)
 
 
+def test_ranking_survives_unequal_failure_rates():
+    import json
+    r = json.loads((HERE / "results/robustness.json").read_text())
+    assert len(r["cases"]) == 6
+    for c in r["cases"].values():
+        rule, spend, best = (c[k]["covered with 25% of the cost"] for k in ("exposure per money", "largest spend first", "best possible, failure rates known"))
+        assert best >= rule - .01 and rule > 4 * spend
+
+
+def test_budget_is_respected():
+    import robustness as B
+    risk, cost = np.array([[5., 4., 1.]]), np.array([5., 1., 1.])
+    assert B.covered(risk, cost, -risk[0] / cost, .3)[0] == pytest.approx(.5)       # 2.1 to spend: the two small items
+    assert B.cost_share(risk, cost, -risk[0] / cost, .4)[0] == pytest.approx(1 / 7)
+
+
 def test_ahp():
     w, cr = R.ahp_weights()
     assert cr < .1 and w.sum() == pytest.approx(1, abs=2e-3)
