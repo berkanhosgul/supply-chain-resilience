@@ -8,6 +8,7 @@ Download the Excel workbook from the journal's online supplement, then:
 For every bought item (a stage labelled Part) the script follows the real chain structure to the finished products:
   unit cost of a product  = its own stage cost + the cost of everything that flows into it
   exposure of an item     = share of the chain's daily product value that cannot be made without it
+  lead time of an item    = the stage time in the data: working days to get the item again
   spend share of an item  = its share of all money spent on bought items
 Check: the unit cost must match the figure published in the paper (Table 6) within 1%. Chains that fail are left out.
 """
@@ -36,6 +37,7 @@ def chain(stages, links):
                 ready.append(b)
     own = s["stageCost"].astype(float).fillna(0)
     demand = s["avgDemand"].astype(float).fillna(0)
+    lead = s["stageTime"].astype(float).fillna(0) if "stageTime" in s else pd.Series(0.0, index=s.index)
     cost, flow, reach = {}, {}, {}
     for k in order:
         cost[k] = own[k] + sum(cost[p] for p in pred[k])
@@ -47,6 +49,7 @@ def chain(stages, links):
     value = {k: demand[k] * cost[k] for k in order if demand[k] > 0}
     total = sum(value.values())
     items = [{"item": k, "unit_cost": round(cost[k], 4), "products": len(reach[k]), "spend_day": flow[k] * cost[k],
+              "lead_time": float(lead[k]),
               "exposure": sum(value[j] for j in reach[k]) / total}
              for k in order if str(s["stageClassification"][k]).startswith("Part") and cost[k] > 0 and reach[k]]
     return pd.DataFrame(items), total, total / demand.sum(), len(value), len(s)
